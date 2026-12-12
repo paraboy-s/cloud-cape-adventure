@@ -1,0 +1,50 @@
+#pragma code_page(65001)
+#include <windows.h>
+1 RT_MANIFEST "app.manifest"
+101 ICON "icon.ico"
+102 RCDATA ".build/windows.html"
+103 RCDATA ".build/notices.txt"
+104 RCDATA "../../outputs/Cloud-Cape-Adventure.html"
+105 DIALOGEX 0,0,359,267
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_CAPTION | WS_POPUP | WS_SYSMENU
+CAPTION "云岬物语 · 帮助与许可"
+FONT 9,"Microsoft YaHei UI"
+BEGIN
+    ICON 101,-1,12,10,26,26
+    LTEXT "云岬物语  ·  九岛邮路     /     Windows  1.0",-1,44,11,309,13
+    LTEXT "和猫头鹰奥利交谈，送出你的第一封信。",-1,44,25,302,13
+    LTEXT "F 互动      G 航线      B 背包      Tab 手记      R 守卫战      F11 全屏",-1,13,46,335,13
+    LTEXT "WASD 移动，按住 Shift 奔跑。点击场地后移动鼠标转向，按住 Alt 显示光标。",-1,13,60,335,22
+    LTEXT "左键星击，右键闪避，E 星羽，Q 星落，空格跳跃，H 喝茶。",-1,13,84,335,13
+    LTEXT "飞行中用 W / S 升降，A / D 转向，空格加速。按 Esc 或 P 暂停。",-1,13,98,335,13
+    LTEXT "本机自动存档。跨设备或版本转移时，请使用背包的导出和读取存档功能。",-1,13,112,335,22
+    LTEXT "开源组件与许可",-1,13,139,300,13
+    EDITTEXT 201,13,154,333,74, ES_MULTILINE | ES_READONLY | WS_VSCROLL | ES_AUTOVSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON "返回游戏",IDOK,278,238,68,19
+END
+1 VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+   BLOCK "080404B0"
+   BEGIN
+     VALUE "FileDescription", "云岬物语 · 九岛邮路\0"
+     VALUE "FileVersion", "1.0.0.0\0"
+     VALUE "InternalName", "CloudCapeAdventure\0"
+     VALUE "OriginalFilename", "云岬物语.exe\0"
+     VALUE "ProductName", "云岬物语\0"
+     VALUE "ProductVersion", "1.0\0"
+   END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+   VALUE "Translation", 0x0804, 1200
+ END
+END

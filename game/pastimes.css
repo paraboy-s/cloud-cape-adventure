@@ -1,0 +1,55 @@
+#ptGame{display:grid;gap:10px;min-width:0;color:#194c4c;font:500 14px/1.5 system-ui,"Microsoft YaHei",sans-serif;container-type:inline-size}
+#ptGame .ptHead,#ptGame .ptTools,#ptGame .ptKeys,#ptGame .ptHead b{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#ptGame .ptHead,#ptGame .ptTools{justify-content:space-between}
+#ptGame .ptHead b{font-size:20px;letter-spacing:.04em}
+#ptGame .ptHead svg{width:24px;height:24px;color:#198579}
+#ptGame .ptHead span{font-size:13px;font-weight:700;color:#8c5727;background:#ffe9b4;border-radius:16px;padding:4px 12px}
+#ptGame .ptExplain{color:#4b686a;margin-top:-5px}
+#ptGame .ptBay,#ptGame .ptSky{position:relative;isolation:isolate;height:clamp(180px,34vh,260px);border-radius:18px;overflow:hidden;background:#0c6a79}
+#ptGame .ptSky{background:radial-gradient(ellipse at 70% 105%,#b98194,transparent 65%),radial-gradient(ellipse at 30% 130%,#6691b4,transparent 80%),linear-gradient(149deg,#132748,#323067 57%,#445582);min-height:209px}
+#ptGame svg.ptScape{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke-width:1}
+#ptGame .ptSwim{position:absolute;top:55%;left:15%;width:clamp(64px,19%,121px);transform:translate(-50%,-50%);filter:drop-shadow(0 5px 6px #1458664a)}
+#ptGame svg.ptKoi{width:100%;height:auto;display:block;animation:ptFloat 1.63s ease-in-out infinite}
+#ptGame .ptBob{animation:ptFloat 1.93s ease-in-out infinite}
+#ptGame .ptTail{transform-origin:28% 50%;animation:ptFlick .56s ease-in-out infinite alternate}
+#ptGame .ptRail{position:absolute;bottom:21px;left:6%;width:88%;height:20px;background:#0b374c;border-radius:20px;box-shadow:0 0 0 2px #b0f1e696,0 3px 7px #18314263}
+#ptGame .ptZone{position:absolute;inset:1px 31%;border-radius:20px;background:repeating-linear-gradient(125deg,#ffbc43,#ffbc43 7px,#ffcf5a 7px,#ffcf5a 13px);box-shadow:0 0 12px #ffdb6066}
+#ptGame .ptReady .ptZone{background:#ffe594;box-shadow:0 0 15px 4px #ffdd62c7}
+#ptGame .ptNeedle{width:6px;height:31px;border-radius:5px;position:absolute;top:-5px;left:2%;transform:translateX(-50%);background:white;box-shadow:0 0 0 2px #243c54,0 2px 6px #0c3f5a}
+#ptGame .ptNeedle:before{content:"";display:block;position:absolute;top:-12px;left:-5px;border-width:9px 8px 0;border-style:solid;border-color:white transparent transparent}
+#ptGame .ptLines{filter:drop-shadow(0 0 4px #ffed91cc)}
+#ptGame button.ptStar{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #e9dfbf70;background:#132944a8;color:#ffedbd;opacity:1;box-shadow:0 0 0 4px #ffffff0d;transition:box-shadow .17s,background .17s,transform .17s}
+#ptGame .ptStar svg{position:absolute;width:37px;height:37px;fill:#d0ddf139;stroke-width:1.3;stroke:currentColor}
+#ptGame .ptStar b{position:relative;color:#fffaf1;font:bold 14px system-ui;top:1px;text-shadow:0 1px 3px #081829}
+#ptGame .ptStar.ptLit{background:#ffda68;border-color:#fff6d9;box-shadow:0 0 8px 3px #ffe4a2,0 0 29px 9px #ffb33499;transform:scale(1.08)}
+#ptGame .ptStar.ptLit svg{fill:#fff8d4;stroke:#f79623}
+#ptGame .ptStar.ptLit b{color:#673420;text-shadow:none}
+#ptGame .ptStar.ptHint{border:2px dashed #b6ffff;box-shadow:0 0 16px #72edf0;animation:ptHint 1s ease-in-out infinite alternate}
+#ptGame .ptStar:disabled{cursor:default;filter:none}
+#ptGame .ptStatus{font-weight:750;color:#116661}
+#ptGame .ptTools{padding:4px 0 2px}
+#ptGame button.ptBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:25px;min-height:43px;padding:8px 16px;background:#e0eae1;color:#205459;border:1px solid #bfd5ca;font:700 14px/1.25 system-ui,"Microsoft YaHei",sans-serif;white-space:nowrap}
+#ptGame .ptBtn svg{width:17px;height:17px}
+#ptGame button.ptBtn.ptPrime{background:#126f69;color:#fffbee;border-color:#175852;box-shadow:inset 0 2px #ffffff29,0 3px 0 #134942}
+#ptGame button.ptBtn[data-a="p-reel"]{min-width:136px}
+#ptGame.ptBite button.ptBtn.ptPrime{background:#ffcf64;color:#5c331a;border-color:#e89b36;box-shadow:inset 0 2px #fff2b3,0 3px #af6424}
+#ptGame.ptCaught .ptSwim{animation:ptCatch .74s ease-out forwards}
+#ptGame .ptBtn:disabled{opacity:.53;cursor:default}
+#ptGame .ptBtn:focus-visible,#ptGame .ptStar:focus-visible{outline:3px solid #f6ad3c;outline-offset:3px}
+@keyframes ptCatch{50%{top:37%;scale:1.39}100%{top:49%;scale:1.16}}
+@keyframes ptFloat{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@keyframes ptFlick{from{transform:rotate(-8deg)}to{transform:rotate(9deg)}}
+@keyframes ptHint{to{box-shadow:0 0 13px 6px #72edf0}}
+@container (max-width:560px){
+  #ptGame .ptHead b{font-size:17px;gap:5px}
+  #ptGame .ptHead span{font-size:12px;padding:3px 8px}
+  #ptGame .ptHead svg{width:20px;height:20px}
+  #ptGame .ptExplain,#ptGame .ptStatus{font-size:13px}
+  #ptGame .ptKeys{gap:6px;width:100%}
+  #ptGame button.ptBtn{flex:auto;font-size:13px;padding:6px 9px;min-height:44px}
+  #ptGame button.ptStar{width:46px;height:46px;margin:-23px 0 0 -23px}
+  #ptGame .ptStar svg{width:33px;height:33px}
+  #ptGame .ptSky{min-height:213px}
+}
+@container (max-width:333px){#ptGame .ptKeys .ptBtn svg{display:none}}
+@media(prefers-reduced-motion:reduce){#ptGame .ptBob,#ptGame svg.ptKoi,#ptGame .ptTail,#ptGame .ptStar.ptHint,#ptGame.ptCaught .ptSwim{animation:none}}

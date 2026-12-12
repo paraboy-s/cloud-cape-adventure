@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>云岬物语 · 九岛邮路</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:root{--ink:#18374e;--deep:#0e243d;--ice:#e9f8ff;--cream:#fff6db;--gold:#ffcc53;--space:clamp(16px,3.25vmin,34px);color:var(--cream);font-family:system-ui,"Microsoft YaHei",sans-serif}
+body{margin:0;overscroll-behavior:none;background:#387bab}
+main{height:100vh;height:100dvh;position:relative;overflow:hidden;isolation:isolate;touch-action:none}
+#stage,canvas,#layer,#hud,#danger,#overlay,#splash{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas{outline:none;touch-action:none}
+#hud,#layer,#danger{pointer-events:none}
+#hud button,#overlay,button{pointer-events:auto}
+#danger{box-shadow:inset 0 0 10vmax #e23028b0;opacity:0}
+button{font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border:0;gap:8px;padding:0;color:inherit;border-radius:99px;touch-action:none;background:none;transition:transform .15s,filter .15s}
+button:focus-visible{outline:3px solid #ffbf43;outline-offset:4px}
+button:hover{filter:brightness(1.11)}
+button:active,.down{transform:scale(.92)}
+svg{width:20px;height:20px;flex-shrink:0;stroke-width:2.2}
+[hidden]{display:none!important}
+#splash{z-index:5;display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(169deg,#3294d1,#6ec7eb 50%,#b7e8f7);text-shadow:0 2px 6px #1e5486aa}
+#splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.37}
+#splash strong{font-size:clamp(29px,5vmin,59px);letter-spacing:.17em;z-index:2}
+#splash p{z-index:2;margin:0;display:flex;align-items:center;gap:11px}
+#splash svg{animation:spin ease-in-out 2s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#vitals,#nav,#area,#hero-info,#score,#guide,#actions,#fight,#chain,#tip,#joy{position:absolute}
+#vitals{left:var(--space);top:var(--space);display:flex;gap:10px;align-items:center;filter:drop-shadow(0 2px 4px #151c352a)}
+#avatar{width:70px;height:70px;background:#ffd57b center/cover;border:3px solid var(--cream);box-shadow:inset 0 -2px 0 #f3a133,0 2px 0 #b27038;border-radius:50%}
+#stats{width:clamp(156px,16vw,236px);display:grid;gap:5px}
+#name{font-weight:800;letter-spacing:.09em;text-shadow:0 2px 3px #14325999;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+#name span{font-size:12px;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
+.track{background:#13293cbd;position:relative;height:16px;border:2px solid #17344ae0;border-radius:9px;overflow:hidden;box-shadow:0 1px 0 #ffffff9a}
+.track i{height:100%;display:block;width:100%;background:linear-gradient(#ff9482 0%,#ff6e55 30%,#e8433d);border-radius:9px;transition:width .13s}
+#stats .track:last-child{height:11px}
+#stats .track:last-child i{width:0;background:linear-gradient(#fff495,#ffbc3a)}
+#nav{top:var(--space);right:var(--space);display:flex;gap:9px}
+#nav button,#area,#guide,#tip{background:linear-gradient(130deg,#193658de,#18344dc7);color:#fff9ea;box-shadow:inset 0 1px 0 #ffffff3d,0 3px 12px #0d305322;backdrop-filter:blur(10px)}
+#nav button{width:42px;height:42px}
+#nav button[aria-pressed=false] .on,#nav button[aria-pressed=true] .off{display:none}
+#nav span{line-height:0}
+#area{top:var(--space);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;font-size:14px;min-height:41px;padding:8px 19px;border-radius:33px;font-weight:650;letter-spacing:.05em;white-space:nowrap}
+#area svg,#hint svg{color:#ffda73}
+#area em{font-size:13px;font-style:normal;font-variant-numeric:tabular-nums;color:#ffd26d}
+#boss{position:absolute;top:calc(var(--space) + 47px);width:min(350px,39vw);left:50%;text-align:center;transform:translateX(-50%)}
+#boss .track{height:13px;border-color:#472f57}
+#boss .track i{background:linear-gradient(#ffb6e8,#c86ddd);width:100%}
+#fight{left:50%;bottom:calc(var(--space) + 6px);transform:translateX(-50%);display:grid;justify-items:center;gap:11px}
+.gold,#overlay .gold{color:#472a19;border:2px solid #ffefbf;border-radius:50px;background:linear-gradient(175deg,#ffdf7a,#ffbc40 83%);font-weight:800;box-shadow:inset 0 2px 0 #fff3be,0 4px 0 #b46b29,0 8px 19px #47251646;letter-spacing:.055em;font-size:17px;padding:11px 25px;min-height:50px;white-space:nowrap}
+#fight kbd{background:#fff6d0;color:#664422;padding:2px 6px;border-color:#df9140}
+#guide{bottom:var(--space);left:var(--space);border-radius:18px;padding:12px 16px;display:grid;gap:7px;font-size:13px}
+#guide div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+kbd{font:600 12px/1.2 system-ui,sans-serif;background:#fff8e5;color:var(--ink);min-width:21px;text-align:center;padding:3px 6px;border-radius:6px;border-bottom:2px solid #c7c6b7}
+#guide kbd{min-width:48px}
+#guide svg{width:16px;height:16px}
+#actions{bottom:var(--space);right:var(--space);display:flex;gap:14px;align-items:flex-end}
+#actions button{--sz:62px;--g1:#399fc2;--g2:#155d86;position:relative;width:var(--sz);height:var(--sz);flex-direction:column;gap:1px;font-weight:700;font-size:12px;background:radial-gradient(ellipse at 35% 9%,var(--g1),var(--g2));box-shadow:0 0 0 3px #19344975,0 5px 8px #18334b56,inset 0 3px 0 #ffffff63,inset 0 -3px 0 #001a3440;border:2px solid #fff6d7}
+#actions button svg{height:36%;width:46%;filter:drop-shadow(0 2px 0 #10142125)}
+#actions .doRoll{--g1:#44cbb9;--g2:#097875}
+#actions .doSkill{--g1:#69cbfc;--g2:#2755b8}
+#actions #skill small{background:#112948a6}
+.pop.frost{color:#b8ffff;text-shadow:0 2px 1px #114271,0 1px 6px #054877;-webkit-text-stroke:.55px #046193}
+#guide .aim,#guide .unlocked,#guide .selecting{display:none}
+main[data-mouse=free] #guide .unlocked,main[data-mouse=aim] #guide .aim,main[data-mouse=cursor] #guide .selecting{display:flex}
+main[data-mouse=cursor] #guide{box-shadow:inset 0 0 0 2px #ffdc85,0 3px 12px #0d305322;color:#ffe4a0}
+main[data-mouse=aim] #hud button{pointer-events:none}
+main[data-mouse=aim] canvas{cursor:none}
+@media(min-width:841px) and (max-width:1010px){
+ #actions{gap:10px}#actions button{--sz:53px}#actions .doAttack{--sz:65px}
+ #fight .gold{padding:10px 15px;font-size:15px}
+}
+#actions .doBurst{--g1:#a791ed;--g2:#5147a4}
+#actions .doBurst.ready{--g1:#fff494;--g2:#df7614;box-shadow:0 0 18px 5px #ffee8a,0 0 0 3px #f0b94f}
+#actions .doAttack{--sz:80px;--g1:#ffab46;--g2:#cd4726;font-size:14px}
+#actions kbd{position:absolute;top:-13px;border:1px solid #b5ced6;background:#193952;color:white;min-width:23px}
+#actions small{font:800 14px/1 system-ui;position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#10203b9c;pointer-events:none}
+#actions button.charging{filter:saturate(.65)}
+#joy{display:none;bottom:var(--space);left:var(--space);width:125px;height:125px;border-radius:50%;pointer-events:auto;touch-action:none;background:#112e4654;border:2px solid #fff9;align-items:center;justify-content:center}
+#joy i{width:48%;height:48%;border:2px solid #fffc;border-radius:50%;background:#fff9;box-shadow:0 3px 11px #112e4652;pointer-events:none}
+#chain{top:31%;left:8%;text-shadow:0 2px 0 #613519,1px 2px 8px #6a1b235c;font-size:17px;font-style:italic;font-weight:900;opacity:0;transition:opacity .25s;color:#fff}
+#chain b{font-size:50px;margin-right:8px;color:#ffdc6a;letter-spacing:-2px}
+#tip{top:calc(var(--space) + 76px);left:50%;transform:translateX(-50%);border-radius:30px;text-align:center;padding:8px 17px;white-space:nowrap;font-size:15px;opacity:0;transition:opacity .16s}
+#layer{overflow:hidden}
+.tag,.pop{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap}
+.tag{font-size:13px;font-weight:700;text-align:center;padding:4px 8px;color:#fff;letter-spacing:.03em;text-shadow:1px 1px 4px #15284a,0 1px 2px #15284a;min-width:76px}
+.tag .track{height:8px;margin-top:4px}
+.tag.dummy{background:#183651cd;border-radius:10px;padding:6px 11px}
+.tag.angry{color:#ffe092}
+.pop{font-size:23px;font-weight:1000;color:#fff;text-shadow:0 2px 0 #523820,1px 1px 5px #74381699;-webkit-text-stroke:.6px #7c511a;letter-spacing:-.03em}
+.pop.crit{font-size:33px;color:#ffde57}.pop.ouch{color:#ff755a;-webkit-text-stroke:1px #842921}.pop.good{color:#f9ffe6;text-shadow:0 2px 1px #116344,0 1px 4px #116344;font-size:19px}
+#overlay{display:grid;place-items:center;background:#10294582;backdrop-filter:blur(6px);overflow:auto;padding:18px}
+.dialog{max-width:430px;width:100%;padding:28px 32px 30px;border-radius:29px;border:2px solid #fff9e4;background:linear-gradient(162deg,#fffcee,#fff4de);text-align:center;color:#193650;box-shadow:0 12px 44px #08213a57}
+.dialog>svg{height:36px;width:36px;color:#d78632}
+h1{margin:8px 0;font-size:26px;letter-spacing:.08em}
+.dialog p{font-size:14px;line-height:1.7;color:#476077;margin:10px 0}
+#help{display:grid;text-align:left;gap:8px;font-size:14px;margin:17px 0}
+#help div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#help strong{font-size:13px;color:#197475}
+#buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-top:20px}
+#buttons button:not(.gold){background:#e6e7dc;color:var(--ink);font-weight:600;padding:13px 16px}
+#buttons .gold{font-size:15px;padding:10px 21px}
+@media(pointer:coarse),(max-width:840px){
+ #guide,#actions kbd,#fight kbd{display:none}#joy{display:flex}
+ #actions{display:grid;grid-template-columns:repeat(2,auto);align-items:center;justify-items:center;gap:13px}
+ #actions .doJump{grid-area:1/2}#actions .doAttack{grid-area:2/2;--sz:72px}
+ #actions .doRoll{grid-area:2/1}#actions .doSkill{grid-area:1/1}
+ #actions .doBurst{position:absolute;bottom:calc(100% + 10px);right:5px}
+ #actions button{--sz:58px}
+ #nav{gap:6px}#nav button{width:37px;height:37px}
+ #avatar{width:55px;height:55px}#stats{width:134px}#name{font-size:13px}
+ #area{font-size:12px;min-height:34px;padding:6px 12px}
+ #fight .gold{font-size:15px;padding:8px 17px;min-height:44px}
+}
+@media(max-width:690px){
+ #avatar{width:48px;height:48px}#stats{width:115px;gap:3px}#vitals{gap:7px}
+ #area{top:73px}#boss{top:115px;width:63vw}#tip{top:139px;max-width:95%;font-size:13px}
+ #fight{bottom:183px;left:40%}#joy{width:104px;height:104px}#nav button{height:34px;width:34px}
+ #nav svg{width:17px}#actions{gap:9px}
+ #nav #full{display:none}#chain{left:5%;font-size:13px}#chain b{font-size:32px}
+}
+@media(max-height:500px){#joy{height:97px;width:97px}#actions button{--sz:49px;font-size:11px}#actions .doAttack{--sz:61px}#actions{gap:9px}#area{top:12px}#boss{top:49px}#tip{top:69px}#avatar{display:none}#fight{bottom:16px}#overlay{place-items:start center}#guide{display:none}}
+@media(pointer:coarse) and (min-width:540px),(min-width:540px) and (max-width:840px){
+ #actions .doBurst{bottom:5px;right:calc(100% + 11px)}
+}
+@media(max-width:690px) and (max-height:500px){#fight{left:45%}}
+</style></head>
+<body>
+<main id="cloud-cape">
+<!--ICONS-->
+<div id="stage"><canvas aria-label="云岬物语，九岛邮路。F 互动，Tab 打开手记，G 打开航线，B 打开背包，R 挑战。用 WASD 移动，左键攻击，右键闪避，空格跳跃，E 发射星羽，Q 释放星落。移动鼠标转镜头，按住 Alt 显示光标。"></canvas></div>
+<div id="layer"></div><div id="danger"></div>
+<div id="hud">
+<div id="expedition">
+ <button id="missionLog" class="softbox" title="旅程手记  Tab"><span id="seal">@@mail@@</span><span><b id="todo"></b><small id="nextStep"></small></span>@@arrow-right@@</button>
+ <div id="tools"><button title="航线图  G" data-page="map">@@map@@<span>航线</span><kbd>G</kbd></button><button title="背包  B" data-page="bag">@@backpack@@<span>背包</span><kbd>B</kbd></button><button title="守卫战  R" data-page="ward">@@shield@@<span>挑战</span><kbd>R</kbd></button></div>
+ <div id="money">@@coins@@<b id="wallet"></b><span id="day"></span></div>
+ <div id="compass" hidden></div>
+</div>
+<div id="flyingHud"><div id="flightNumbers"></div><div class="track"><i id="distance"></i></div></div>
+<button id="turbo">@@wind@@加速</button>
+<button id="heal" title="喝莓果茶  H">@@cooking-pot@@ <span></span> <kbd>H</kbd></button><div id="flyGuide">W / S 升降　A / D 转向　空格加速</div><div id="vitals"><div id="avatar"></div><div id="stats"><div id="name">小熊邮差<span id="hpNum">100 / 100</span></div><div class="track"><i id="health"></i></div><div class="track"><i id="energy"></i></div></div></div>
+<div id="area">@@map-pin@@<span id="mission">灯塔草场</span><em id="count">自由练习</em></div>
+<div id="boss" hidden><div class="track"><i id="bossHp"></i></div></div>
+<div id="nav">
+<button id="time" aria-label="切换昼夜" title="切换昼夜  T">@@sun@@</button>
+<button id="audio" aria-label="声音" title="声音  M" aria-pressed="true"><span class="on">@@volume-2@@</span><span class="off">@@volume-x@@</span></button>
+<button id="full" aria-label="全屏" title="全屏">@@maximize@@</button>
+<button id="pause" aria-label="暂停与操作说明" title="暂停与操作说明  Esc">@@pause@@</button>
+</div>
+<div id="chain"><b>0</b>连击</div><div id="tip" role="status"></div>
+<div id="guide"><div><kbd>WASD</kbd> 移动　<kbd>Shift</kbd> 奔跑</div>
+<div class="unlocked">@@mouse@@ 点击场地后，移动鼠标转镜头</div>
+<div class="aim">@@mouse@@ 移动转镜头　滚轮缩放</div>
+<div class="selecting">@@mouse-pointer-2@@ 光标模式 · 可点击界面</div>
+<div><kbd>Alt</kbd><span id="altHint">按住显示光标</span></div></div>
+<div id="joy" aria-label="移动摇杆"><i></i></div>
+<div id="fight"><button id="start" class="gold">@@hand@@<span id="doWhat">与邮局长交谈</span><kbd>F</kbd></button></div>
+<div id="actions">
+<button id="jump" class="doJump" aria-label="跳跃" title="跳跃，可躲开地面冲击"><kbd>空格</kbd>@@feather@@跳跃</button>
+<button id="roll" class="doRoll" aria-label="闪避" title="右键闪避，可取消挥杖动作"><kbd>右键</kbd>@@wind@@闪避<small hidden></small></button>
+<button id="skill" class="doSkill" aria-label="星羽" title="E 发出三颗追踪星，冷却 4 秒"><kbd>E</kbd>@@star@@星羽<small hidden></small></button>
+<button id="burst" class="doBurst" aria-label="星落" title="Q 星能蓄满后释放范围攻击"><kbd>Q</kbd>@@sparkles@@星落<small hidden></small></button>
+<button id="attack" class="doAttack" aria-label="星击" title="按住鼠标左键连续挥杖"><kbd>左键</kbd>@@wand-sparkles@@星击</button>
+</div>
+</div>
+<div id="folio" hidden>
+ <section id="sheet" role="dialog" aria-modal="true" aria-label="云岬手记">
+  <div id="sheetTop"><div id="tabs"></div><div id="funds"></div><button id="dismiss" title="关闭  Esc" aria-label="关闭">@@x@@</button></div>
+  <div id="sheetBody"></div><div id="sheetFoot"></div>
+ </section>
+</div>
+<div id="buildBar" hidden></div>
+<div id="overlay" hidden>
+<div class="dialog">@@cloud-sun@@<h1 id="result">云岬物语</h1><p id="desc"></p>
+<div id="help"><div>互动 · 手记 · 航线 · 背包<strong>F · Tab · G · B</strong></div>
+<div>行走 · 奔跑<strong>WASD · Shift</strong></div>
+<div>转动镜头 · 缩放<strong>移动鼠标或 Z / C · 滚轮</strong></div>
+<div>显示光标并点击界面<strong>按住 Alt</strong></div>
+<div>跳起躲避震波<strong>空格</strong></div>
+<div>星击 · 按住连续挥杖<strong>鼠标左键 / J</strong></div>
+<div>翻滚闪避<strong>鼠标右键 / K</strong></div>
+<div>星羽 · 三颗追踪星，冷却 4 秒<strong>E</strong></div>
+<div>星落 · 蓄满后释放<strong>Q / L</strong></div><div>守卫战 · 喝莓果茶<strong>R · H</strong></div>
+</div>
+<p id="hint">靠近风暴精灵时，星击会自动朝向目标。<br>红色区域亮起时，准备闪避。</p>
+<div id="buttons"><button id="resume" class="gold">继续</button><button id="again">重新挑战</button><button id="return">回到岛上</button></div>
+</div></div>
+<div id="splash"><img src="##POSTER##" alt=""><strong>云岬物语</strong><p>@@star@@<span>正在展开九岛航图…</span></p></div>
+</main>
+<script>##SCENE##</script></body></html>
